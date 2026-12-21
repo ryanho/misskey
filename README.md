@@ -1,3 +1,18 @@
+> [!NOTE]
+> **This is a fork of [Misskey](https://github.com/misskey-dev/misskey) made for [mistyreverie.org](https://mistyreverie.org).**
+> It tracks upstream stable releases and carries only a small set of changes needed by that server. Please report issues with this fork here, not to the upstream project.
+>
+> **Changes from upstream**
+> - Uses the system font stack instead of Japanese fonts, so the browser picks fonts for the user's language.
+> - Supports an OpenAI-compatible LLM API (e.g. llama.cpp with PLaMo Translate) for note translation, configured in `.config/default.yml` (`llmTranslator`).
+> - Version numbers follow upstream releases with a `-mistyreverie.N` suffix.
+>
+> **Contributed upstream (merged, no longer carried here)**
+> - Prioritize followed users in @mention suggestions ([#18347](https://github.com/misskey-dev/misskey/pull/18347))
+> - Translate to Traditional Chinese with DeepL for zh-TW ([#18351](https://github.com/misskey-dev/misskey/pull/18351))
+>
+> See [FORK.md](./FORK.md) for branch layout and how this fork syncs with upstream.
+
 <div align="center">
 <a href="https://misskey-hub.net">
 	<img src="./assets/title_float.svg" alt="Misskey logo" style="border-radius:50%" width="300"/>
