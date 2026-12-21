@@ -472,3 +472,9 @@ proxyBypassHosts:
 #     # Disable query truncation. If set to true, the full text of the query will be output to the log.
 #     # default: false
 #     disableQueryTruncation: false
+
+# [fork] Translate notes with an OpenAI-compatible API (e.g. llama.cpp / llama-swap + PLaMo translate model) instead of DeepL.
+# A private address must also be listed in `allowedPrivateNetworks`.
+#llmTranslator:
+#  url: 'http://127.0.0.1:8080/v1'
+#  model: 'plamo-3-translate-2b'
