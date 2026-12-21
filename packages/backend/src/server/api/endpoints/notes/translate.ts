@@ -12,6 +12,7 @@ import { GetterService } from '@/server/api/GetterService.js';
 import { RoleService } from '@/core/RoleService.js';
 import { MiMeta } from '@/models/_.js';
 import { DI } from '@/di-symbols.js';
+import type { Config } from '@/config.js';
 import { ApiError } from '../../error.js';
 
 export const meta = {
@@ -63,6 +64,9 @@ export default class extends Endpoint<typeof meta, typeof paramDef> { // eslint-
 		@Inject(DI.meta)
 		private serverSettings: MiMeta,
 
+		@Inject(DI.config)
+		private config: Config,
+
 		private noteEntityService: NoteEntityService,
 		private getterService: GetterService,
 		private httpRequestService: HttpRequestService,
@@ -96,6 +100,32 @@ export default class extends Endpoint<typeof meta, typeof paramDef> { // eslint-
 
 			if (text.trim() === '') {
 				return;
+			}
+
+			// [fork] OpenAI互換API (llama.cpp + PLaMo翻訳モデル等) が設定されていればDeepLより優先する
+			if (this.config.llmTranslator != null) {
+				const lang = ps.targetLang.toLowerCase();
+				const targetLang = /^zh-(hant|tw|hk|mo)\b/.test(lang) ? 'zh-hant' : lang.startsWith('zh') ? 'zh-hans' : lang.split('-')[0];
+
+				const res = await this.httpRequestService.send(`${this.config.llmTranslator.url.replace(/\/$/, '')}/chat/completions`, {
+					method: 'POST',
+					headers: { 'Content-Type': 'application/json' },
+					body: JSON.stringify({
+						model: this.config.llmTranslator.model,
+						messages: [{ role: 'user', content: text }],
+						chat_template_kwargs: { target_lang: targetLang },
+						temperature: 0,
+						stop: ['<|plamo:tag|>', '<|plamo:bos|>'],
+					}),
+					timeout: 60000,
+				});
+
+				const json = (await res.json()) as { choices: { message: { content: string } }[] };
+
+				return {
+					sourceLang: 'auto',
+					text: json.choices[0].message.content.trim(),
+				};
 			}
 
 			if (this.serverSettings.deeplAuthKey == null) {

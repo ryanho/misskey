@@ -93,6 +93,8 @@ type Source = {
 
 	allowedPrivateNetworks?: string[];
 
+	llmTranslator?: { url: string; model: string };
+
 	maxFileSize?: number;
 
 	clusterLimit?: number;
@@ -172,6 +174,7 @@ export type Config = {
 	proxySmtp: string | undefined;
 	proxyBypassHosts: string[] | undefined;
 	allowedPrivateNetworks: string[] | undefined;
+	llmTranslator: { url: string; model: string } | undefined;
 	maxFileSize: number;
 	clusterLimit: number | undefined;
 	threadPoolSize: number;
@@ -331,6 +334,7 @@ export function loadConfig(): Config {
 		proxySmtp: config.proxySmtp,
 		proxyBypassHosts: config.proxyBypassHosts,
 		allowedPrivateNetworks: config.allowedPrivateNetworks,
+		llmTranslator: config.llmTranslator,
 		maxFileSize: config.maxFileSize ?? 262144000,
 		clusterLimit: config.clusterLimit,
 		threadPoolSize: config.threadPoolSize ?? 1,
