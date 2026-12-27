@@ -4,7 +4,7 @@
 >
 > **Changes from upstream**
 > - Uses the system font stack instead of Japanese fonts, so the browser picks fonts for the user's language.
-> - Supports an OpenAI-compatible LLM API (e.g. llama.cpp with PLaMo Translate) for note translation, configured in `.config/default.yml` (`llmTranslator`).
+> - Supports note translation with a PLaMo Translate model served through an OpenAI-compatible API (e.g. llama.cpp), configured in `.config/default.yml` (`llmTranslator`). Only PLaMo Translate models are supported for now; other LLMs will not work correctly.
 > - Version numbers follow upstream releases with a `-mistyreverie.N` suffix.
 >
 > **Contributed upstream (merged, no longer carried here)**

@@ -93,6 +93,7 @@ type Source = {
 
 	allowedPrivateNetworks?: string[];
 
+	// [fork] 現状はPLaMo翻訳モデル専用
 	llmTranslator?: { url: string; model: string };
 
 	maxFileSize?: number;

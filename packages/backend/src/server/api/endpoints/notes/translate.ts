@@ -102,7 +102,8 @@ export default class extends Endpoint<typeof meta, typeof paramDef> { // eslint-
 				return;
 			}
 
-			// [fork] OpenAI互換API (llama.cpp + PLaMo翻訳モデル等) が設定されていればDeepLより優先する
+			// [fork] llmTranslator が設定されていればDeepLより優先する
+			// 現状はPLaMo翻訳モデル専用。翻訳指示のプロンプトは送らず、訳文の言語指定 (target_lang) とstopトークンはPLaMoのチャットテンプレートに依存している
 			if (this.config.llmTranslator != null) {
 				const lang = ps.targetLang.toLowerCase();
 				const targetLang = /^zh-(hant|tw|hk|mo)\b/.test(lang) ? 'zh-hant' : lang.startsWith('zh') ? 'zh-hans' : lang.split('-')[0];

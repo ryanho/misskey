@@ -473,7 +473,11 @@ proxyBypassHosts:
 #     # default: false
 #     disableQueryTruncation: false
 
-# [fork] Translate notes with an OpenAI-compatible API (e.g. llama.cpp / llama-swap + PLaMo translate model) instead of DeepL.
+# [fork] Translate notes with a PLaMo Translate model instead of DeepL.
+# Only PLaMo Translate models are supported for now. The model must be served through an OpenAI-compatible API
+# that accepts `chat_template_kwargs` (e.g. llama.cpp / llama-swap).
+# Other models will not translate correctly: the request contains only the note text without any translation instruction,
+# and the target language is passed through PLaMo's own chat template.
 # A private address must also be listed in `allowedPrivateNetworks`.
 #llmTranslator:
 #  url: 'http://127.0.0.1:8080/v1'
