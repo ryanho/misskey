@@ -1,10 +1,9 @@
 # ryanho/misskey fork
 
-`ryan/main` = upstream `develop` + the commits below. The list is the git log itself:
+`ryan/main` = the latest upstream stable release tag (currently `2026.12.1`) + the commits below. The list is the git log itself:
 
 ```sh
-git fetch upstream
-git log --oneline upstream/develop..ryan/main
+git log --oneline 2026.12.1..ryan/main
 ```
 
 ## Commit prefixes
@@ -15,18 +14,18 @@ git log --oneline upstream/develop..ryan/main
 ## Updating from upstream
 
 ```sh
-git fetch upstream
+git fetch upstream tag 2026.12.1   # the new release tag
 git switch ryan/main
-git rebase upstream/develop   # commits already merged upstream are skipped automatically
+git rebase 2026.12.1               # commits already merged upstream are skipped automatically
 git push --force-with-lease origin ryan/main
 ```
 
 ## Version number
 
-The root `package.json` version is `<upstream version>-mistyreverie.<n>`, for example `2026.12.1-beta.2-mistyreverie.1`. It is what nodeinfo, the About page and the server log show. `packages/misskey-js/package.json` keeps the plain upstream version.
+The root `package.json` version is `<upstream version>-mistyreverie.<n>`, for example `2026.12.1-mistyreverie.1`. It is what nodeinfo, the About page and the server log show. `packages/misskey-js/package.json` keeps the plain upstream version.
 
 - After a rebase where upstream bumped its version, `package.json` conflicts. Take upstream's new version, add `-mistyreverie.1`, then `git add package.json && git rebase --continue`.
-- Fork versions only exist for upstream stable releases (`2026.12.1-mistyreverie.1`, never a beta). Until upstream releases 2026.12.1, `ryan/main` still sits on `develop` and shows a beta-based version; from 2026.12.1 on, rebase onto the release tag (`git rebase 2026.12.1`) instead of `upstream/develop`.
+- Fork versions only exist for upstream stable releases (`2026.12.1-mistyreverie.1`, never a beta). Rebase onto the release tag, not `upstream/develop`.
 - When releasing fork-only changes on the same upstream version, raise `<n>` (`-mistyreverie.2`, ...).
 - Rebuild (`pnpm build`) after changing it, since the version is baked in at build time.
 
