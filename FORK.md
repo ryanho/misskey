@@ -30,3 +30,12 @@ The root `package.json` version is `<upstream version>-mistyreverie.<n>`, for ex
 - Rebuild (`pnpm build`) after changing it, since the version is baked in at build time.
 
 Upstream PRs are opened from their own branch (for example `fix/mention-suggest-order`) based on `upstream/develop`, then cherry-picked onto `ryan/main` with the `[upstream]` prefix.
+
+## Docker image
+
+`.github/workflows/fork-docker.yml` builds the image (linux/amd64), starts it once as a check, and publishes it to `ghcr.io/ryanho/misskey` as `<version>` and `latest`. It runs when a tag equal to the `package.json` version is pushed:
+
+```sh
+git tag 2026.12.1-mistyreverie.1 ryan/main
+git push origin 2026.12.1-mistyreverie.1
+```
