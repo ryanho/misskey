@@ -7,10 +7,6 @@
 > - Supports note translation with a PLaMo Translate model served through an OpenAI-compatible API (e.g. llama.cpp), configured in `.config/default.yml` (`llmTranslator`). Only PLaMo Translate models are supported for now; other LLMs will not work correctly.
 > - Version numbers follow upstream releases with a `-mistyreverie.N` suffix.
 >
-> **Contributed upstream (merged, no longer carried here)**
-> - Prioritize followed users in @mention suggestions ([#18347](https://github.com/misskey-dev/misskey/pull/18347))
-> - Translate to Traditional Chinese with DeepL for zh-TW ([#18351](https://github.com/misskey-dev/misskey/pull/18351))
->
 > See [FORK.md](./FORK.md) for branch layout and how this fork syncs with upstream.
 
 <div align="center">
