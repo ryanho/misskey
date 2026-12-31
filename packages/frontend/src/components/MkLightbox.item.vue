@@ -68,6 +68,7 @@ SPDX-License-Identifier: AGPL-3.0-only
 						v-if="thumbnailUrl != null"
 						ref="thumbnailEl"
 						:class="[$style.content, $style.thumbnail]"
+						:style="imageSizeStyle"
 						:src="thumbnailUrl"
 						:alt="content.file?.comment ?? undefined"
 						draggable="false"
@@ -79,10 +80,11 @@ SPDX-License-Identifier: AGPL-3.0-only
 							v-if="content.type === 'image'"
 							ref="imageEl"
 							:class="[$style.content, { [$style.pixelatedZoom]: pixelatedZoom }]"
-							:style="{ visibility: thumbnailUrl != null ? 'hidden' : undefined }"
+							:style="{ ...imageSizeStyle, visibility: thumbnailUrl != null ? 'hidden' : undefined }"
 							:src="content.url"
 							:alt="content.file?.comment ?? undefined"
 							draggable="false"
+							@load="onImageLoaded"
 						>
 						<video
 							v-else-if="content.type === 'video'"
@@ -354,19 +356,27 @@ const padding = deviceKind === 'smartphone' ? {
 	left: 30,
 };
 
-// maxからはみ出す場合は縮小、maxに満たない場合は拡大する(contain)
+// maxからはみ出す場合は縮小、maxに満たない場合は拡大する(contain)。ただし画像は拡大しない
 function calcContentRenderingSize(content: Content) {
 	if (content.width == null || content.height == null || content.width === 0 || content.height === 0) return null;
+
+	// [fork] EXIF の orientation が 5 以上 (90° / 270° 回転) の画像は、表示時に縦横が入れ替わる
+	const orientation = content.file?.properties.orientation;
+	const rotated = content.type === 'image' && orientation != null && orientation >= 5;
+	const contentWidth = rotated ? content.height : content.width;
+	const contentHeight = rotated ? content.width : content.height;
 
 	const maxWidth = window.innerWidth - padding.left - padding.right;
 	const maxHeight = window.innerHeight - padding.top - padding.bottom;
 
-	const widthRatio = maxWidth / content.width;
-	const heightRatio = maxHeight / content.height;
-	const ratio = widthRatio < heightRatio ? widthRatio : heightRatio;
+	const widthRatio = maxWidth / contentWidth;
+	const heightRatio = maxHeight / contentHeight;
+	let ratio = widthRatio < heightRatio ? widthRatio : heightRatio;
+	// [fork] 画像は元の解像度より大きく拡大しない (低解像度の画像がぼやけるのを防ぐ)
+	if (content.type === 'image') ratio = Math.min(ratio, 1);
 
-	const width = content.width * ratio;
-	const height = content.height * ratio;
+	const width = contentWidth * ratio;
+	const height = contentHeight * ratio;
 
 	return { width, height };
 }
@@ -392,6 +402,30 @@ const hiddenStyle = computed(() => {
 		height: `${contentRenderingSize.height}px`,
 	};
 });
+
+// [fork] 画像は表示サイズを元の解像度以下に固定する。
+// サイズ情報が無い画像は、読み込み後の naturalWidth / naturalHeight から求める
+const loadedImageRenderingSize = ref<{ width: number; height: number } | null>(null);
+const imageSizeStyle = computed(() => {
+	if (props.content.type !== 'image') return undefined;
+	const size = contentRenderingSize ?? loadedImageRenderingSize.value;
+	if (size == null) return undefined;
+	return {
+		width: `${size.width}px`,
+		height: `${size.height}px`,
+	};
+});
+
+function onImageLoaded() {
+	if (contentRenderingSize != null || imageEl.value == null) return;
+	loadedImageRenderingSize.value = calcContentRenderingSize({
+		...props.content,
+		// naturalWidth / naturalHeight は回転適用済みなので orientation を見ないよう file を外す
+		file: undefined,
+		width: imageEl.value.naturalWidth,
+		height: imageEl.value.naturalHeight,
+	});
+}
 
 function shouldHideInGallery(content: Content): boolean {
 	if (content.file == null) return false;
@@ -1147,6 +1181,9 @@ defineExpose({
 	margin: auto;
 	width: 100%;
 	height: 100%;
+	// [fork] 画像に指定した px サイズが、開いた後のウィンドウ縮小ではみ出さないようにする
+	max-width: 100%;
+	max-height: 100%;
 	object-fit: contain;
 }
 
