@@ -2,7 +2,7 @@
 > **This is a fork of [Misskey](https://github.com/misskey-dev/misskey) made for [mistyreverie.org](https://mistyreverie.org).**
 > It tracks upstream stable releases and carries only a small set of changes needed by that server. Please report issues with this fork here, not to the upstream project.
 >
-> **Changes from upstream**
+> **Changes made in this fork (compared to upstream Misskey)**
 > - Uses the system font stack instead of Japanese fonts, so the browser picks fonts for the user's language.
 > - Supports note translation with a PLaMo Translate model served through an OpenAI-compatible API (e.g. llama.cpp), configured in `.config/default.yml` (`llmTranslator`). Only PLaMo Translate models are supported for now; other LLMs will not work correctly.
 > - The image viewer never enlarges an image beyond its original resolution, the same as the viewer Misskey used before 2026.7.0 (PhotoSwipe). Upstream's new viewer ([#17687](https://github.com/misskey-dev/misskey/pull/17687)) stretches every image to fill the screen, which makes low-resolution images blurry on large high-resolution displays and changes the behavior long-time users are used to. Upstream considers the stretching intentional ([#17841](https://github.com/misskey-dev/misskey/issues/17841)), so this stays a fork-only change. Larger images are still scaled down to fit the screen, and you can still zoom in manually.
