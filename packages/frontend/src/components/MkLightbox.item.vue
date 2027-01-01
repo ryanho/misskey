@@ -332,8 +332,19 @@ const videoAspectRatio = ref<number | null>(
 		: null,
 );
 
+// [fork] 動画も元の解像度より大きく表示しないよう、元の幅を上限にする (全画面表示時は除く)
+const videoNativeWidth = ref<number | null>(
+	props.content.width != null && props.content.width > 0 ? props.content.width : null,
+);
+const videoMaxWidth = computed(() => videoNativeWidth.value != null ? `${videoNativeWidth.value}px` : 'none');
+
 function onVideoLoadedMetadata() {
 	originalContentState.value = 'ready';
+
+	// [fork] ドライブ上のメタデータが無い場合は、動画自体の幅を上限にする
+	if (videoNativeWidth.value == null && videoEl.value != null && videoEl.value.videoWidth > 0) {
+		videoNativeWidth.value = videoEl.value.videoWidth;
+	}
 
 	// ドライブ上のメタデータが無い場合に限り、動画自体の初期サイズから縦横比を確定させる
 	if (videoAspectRatio.value != null) return;
@@ -372,8 +383,8 @@ function calcContentRenderingSize(content: Content) {
 	const widthRatio = maxWidth / contentWidth;
 	const heightRatio = maxHeight / contentHeight;
 	let ratio = widthRatio < heightRatio ? widthRatio : heightRatio;
-	// [fork] 画像は元の解像度より大きく拡大しない (低解像度の画像がぼやけるのを防ぐ)
-	if (content.type === 'image') ratio = Math.min(ratio, 1);
+	// [fork] 画像・動画は元の解像度より大きく拡大しない (低解像度のものがぼやけるのを防ぐ)
+	if (content.type === 'image' || content.type === 'video') ratio = Math.min(ratio, 1);
 
 	const width = contentWidth * ratio;
 	const height = contentHeight * ratio;
@@ -1205,6 +1216,8 @@ defineExpose({
 	&:fullscreen {
 		// 全画面表示時は通常表示の中央寄せ用の移動を解除する
 		translate: none;
+		// [fork] 全画面はユーザーが選んだ表示なので、元の幅の上限を外す
+		max-width: none;
 	}
 }
 
@@ -1213,6 +1226,8 @@ defineExpose({
 	height: auto;
 	background-color: #000;
 	aspect-ratio: v-bind("videoAspectRatio ?? 16 / 9");
+	// [fork] 元の幅より大きくしない
+	max-width: v-bind("videoMaxWidth");
 }
 
 .audioRoot {
